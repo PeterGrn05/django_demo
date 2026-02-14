@@ -3,7 +3,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.db.models import Q
 from django.core.paginator import Paginator
-from .models import Product, Category, Manufacturer, Supplier
+from .models import Service, Cabinet, Doctor
 from .forms import ProductForm
 
 
@@ -23,7 +23,7 @@ def product_list(request):
     user_role = get_user_role(request.user) if request.user.is_authenticated else 'guest'
 
     # Базовый queryset
-    products = Product.objects.select_related('category', 'manufacturer', 'supplier', 'unit')
+    products = Service.objects.select_related('cabinet', 'doctor')
 
     # Фильтры и поиск только для менеджеров и администраторов
     if user_role in ['manager', 'admin']:
@@ -33,15 +33,12 @@ def product_list(request):
             products = products.filter(
                 Q(name__icontains=search_query) |
                 Q(description__icontains=search_query) |
-                Q(category__name__icontains=search_query) |
-                Q(manufacturer__name__icontains=search_query) |
-                Q(supplier__name__icontains=search_query)
+                Q(cabinet__name__icontains=search_query) |
+                Q(doctor__name__icontains=search_query)
             )
 
         # Фильтр по поставщику
-        supplier_filter = request.GET.get('supplier', '')
-        if supplier_filter:
-            products = products.filter(supplier__id=supplier_filter)
+
 
         # Сортировка
         sort_by = request.GET.get('sort', 'name')
@@ -52,11 +49,8 @@ def product_list(request):
         else:
             products = products.order_by('name')
 
-        suppliers = Supplier.objects.all()
     else:
-        suppliers = None
         search_query = ''
-        supplier_filter = ''
         sort_by = 'name'
 
     # Пагинация
@@ -67,9 +61,7 @@ def product_list(request):
     context = {
         'page_obj': page_obj,
         'user_role': user_role,
-        'suppliers': suppliers,
         'search_query': search_query,
-        'supplier_filter': supplier_filter,
         'sort_by': sort_by,
     }
 
@@ -106,7 +98,7 @@ def product_update(request, pk):
         messages.error(request, 'У вас нет прав для выполнения этого действия.')
         return redirect('main:product_list')
 
-    product = get_object_or_404(Product, pk=pk)
+    product = get_object_or_404(Service, pk=pk)
 
     if request.method == 'POST':
         form = ProductForm(request.POST, request.FILES, instance=product)
@@ -135,22 +127,22 @@ def product_delete(request, pk):
         messages.error(request, 'У вас нет прав для выполнения этого действия.')
         return redirect('main:product_list')
 
-    product = get_object_or_404(Product, pk=pk)
+    service = get_object_or_404(Service, pk=pk)
 
     # Проверяем, используется ли товар в заказах
-    if hasattr(product, 'orderitem_set') and product.orderitem_set.exists():
+    if hasattr(service, 'orderitem_set') and service.orderitem_set.exists():
         messages.error(request, 'Невозможно удалить товар, который присутствует в заказах.')
         return redirect('main:product_list')
 
     if request.method == 'POST':
         # Удаляем изображение
-        if product.image:
-            product.image.delete()
-        product.delete()
+        if service.image:
+            service.image.delete()
+        service.delete()
         messages.success(request, 'Товар успешно удален.')
         return redirect('main:product_list')
 
     return render(request, 'products/product_confirm_delete.html', {
-        'product': product,
+        'product': service,
         'user_role': get_user_role(request.user)
     })

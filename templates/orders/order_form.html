@@ -22,10 +22,10 @@
                             </label>
                             {{ form.order_number }}
                             {% if form.order_number.errors %}
-                                <div class="text-danger small">{{ form.order_number.errors.0 }}</div>
+                            <div class="text-danger small">{{ form.order_number.errors.0 }}</div>
                             {% endif %}
                             {% if form.order_number.help_text %}
-                                <div class="form-text">{{ form.order_number.help_text }}</div>
+                            <div class="form-text">{{ form.order_number.help_text }}</div>
                             {% endif %}
                         </div>
 
@@ -35,32 +35,32 @@
                             </label>
                             {{ form.status }}
                             {% if form.status.errors %}
-                                <div class="text-danger small">{{ form.status.errors.0 }}</div>
+                            <div class="text-danger small">{{ form.status.errors.0 }}</div>
                             {% endif %}
                         </div>
                     </div>
 
                     <div class="mb-3">
-                        <label for="{{ form.pickup_point.id_for_label }}" class="form-label">
-                            {{ form.pickup_point.label }}
+                        <label for="{{ form.clinic.id_for_label }}" class="form-label">
+                            {{ form.clinic.label }}
                         </label>
-                        {{ form.pickup_point }}
-                        {% if form.pickup_point.errors %}
-                            <div class="text-danger small">{{ form.pickup_point.errors.0 }}</div>
+                        {{ form.clinic }}
+                        {% if form.clinic.errors %}
+                        <div class="text-danger small">{{ form.clinic.errors.0 }}</div>
                         {% endif %}
                     </div>
 
                     <div class="row">
                         <div class="col-md-6 mb-3">
-                            <label for="{{ form.delivery_date.id_for_label }}" class="form-label">
-                                {{ form.delivery_date.label }}
+                            <label for="{{ form.appointment_date.id_for_label }}" class="form-label">
+                                {{ form.appointment_date.label }}
                             </label>
-                            {{ form.delivery_date }}
-                            {% if form.delivery_date.errors %}
-                                <div class="text-danger small">{{ form.delivery_date.errors.0 }}</div>
+                            {{ form.appointment_date }}
+                            {% if form.appointment_date.errors %}
+                            <div class="text-danger small">{{ form.appointment_date.errors.0 }}</div>
                             {% endif %}
-                            {% if form.delivery_date.help_text %}
-                                <div class="form-text">{{ form.delivery_date.help_text }}</div>
+                            {% if form.appointment_date.help_text %}
+                            <div class="form-text">{{ form.appointment_date.help_text }}</div>
                             {% endif %}
                         </div>
 
@@ -70,7 +70,7 @@
                             </label>
                             {{ form.customer }}
                             {% if form.customer.errors %}
-                                <div class="text-danger small">{{ form.customer.errors.0 }}</div>
+                            <div class="text-danger small">{{ form.customer.errors.0 }}</div>
                             {% endif %}
                         </div>
                     </div>

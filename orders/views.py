@@ -2,8 +2,8 @@ from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.core.paginator import Paginator
-from .models import Order, OrderStatus, PickupPoint
-from .forms import OrderForm
+from .models import Appointment, AppointmentStatus, Clinic
+from .forms import AppointmentForm
 
 
 def get_user_role(user):
@@ -23,19 +23,19 @@ def order_list(request):
     user_role = get_user_role(request.user)
 
     if user_role not in ['manager', 'admin']:
-        messages.error(request, 'У вас нет прав для просмотра заказов.')
+        messages.error(request, 'У вас нет прав для просмотра записей.')
         return redirect('products:product_list')
 
     # Для клиентов показываем только их заказы
     if user_role == 'client':
-        orders = Order.objects.filter(customer=request.user).select_related(
-            'status', 'pickup_point', 'customer'
+        orders = Appointment.objects.filter(customer=request.user).select_related(
+            'status', 'clinic', 'customer'
         )
     else:
         # Для менеджеров и админов показываем все заказы
-        orders = Order.objects.select_related('status', 'pickup_point', 'customer')
+        orders = Appointment.objects.select_related('status', 'clinic', 'customer')
 
-    orders = orders.order_by('-order_date')
+    orders = orders.order_by('-appointment_date')
 
     # Пагинация
     paginator = Paginator(orders, 10)
@@ -58,17 +58,17 @@ def order_create(request):
         return redirect('orders:order_list')
 
     if request.method == 'POST':
-        form = OrderForm(request.POST)
+        form = AppointmentForm(request.POST)
         if form.is_valid():
             form.save()
-            messages.success(request, 'Заказ успешно создан.')
+            messages.success(request, 'Запись успешно создана.')
             return redirect('orders:order_list')
     else:
-        form = OrderForm()
+        form = AppointmentForm()
 
     return render(request, 'orders/order_form.html', {
         'form': form,
-        'title': 'Добавить заказ',
+        'title': 'Добавить запись',
         'user_role': get_user_role(request.user)
     })
 
@@ -80,21 +80,21 @@ def order_update(request, pk):
         messages.error(request, 'У вас нет прав для выполнения этого действия.')
         return redirect('orders:order_list')
 
-    order = get_object_or_404(Order, pk=pk)
+    appointment = get_object_or_404(Appointment, pk=pk)
 
     if request.method == 'POST':
-        form = OrderForm(request.POST, instance=order)
+        form = AppointmentForm(request.POST, instance=appointment)
         if form.is_valid():
             form.save()
-            messages.success(request, 'Заказ успешно обновлен.')
+            messages.success(request, 'Запись успешно обновлена.')
             return redirect('orders:order_list')
     else:
-        form = OrderForm(instance=order)
+        form = AppointmentForm(instance=appointment)
 
     return render(request, 'orders/order_form.html', {
         'form': form,
-        'order': order,
-        'title': 'Редактировать заказ',
+        'appointment': appointment,
+        'title': 'Редактировать запись',
         'user_role': get_user_role(request.user)
     })
 
@@ -106,14 +106,14 @@ def order_delete(request, pk):
         messages.error(request, 'У вас нет прав для выполнения этого действия.')
         return redirect('orders:order_list')
 
-    order = get_object_or_404(Order, pk=pk)
+    appointment = get_object_or_404(Appointment, pk=pk)
 
     if request.method == 'POST':
-        order.delete()
-        messages.success(request, 'Заказ успешно удален.')
+        appointment.delete()
+        messages.success(request, 'Запись успешно удалена.')
         return redirect('orders:order_list')
 
     return render(request, 'orders/order_confirm_delete.html', {
-        'order': order,
+        'appointment': appointment,
         'user_role': get_user_role(request.user)
     })

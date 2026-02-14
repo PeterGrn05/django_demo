@@ -24,17 +24,7 @@
                     placeholder="Поиск по услугам...">
             </div>
 
-            <div class="col-md-3">
-                <label for="supplier" class="form-label">Поставщик</label>
-                <select class="form-select" id="supplier" name="supplier">
-                    <option value="">Все поставщики</option>
-                    {% for supplier in suppliers %}
-                    <option value="{{ supplier.id }}" {% if supplier_filter == supplier.id|stringformat:'s' %}selected{%endif %}>
-                        {{ supplier.name }}
-                    </option>
-                    {% endfor %}
-                </select>
-            </div>
+            
 
             <div class="col-md-3">
                 <label for="sort" class="form-label">Сортировка</label>
@@ -69,15 +59,11 @@
                 <thead class="table-light">
                     <tr>
                         <th>Изображение</th>
-                        <th>Название</th>
-                        <th>Категория</th>
+                        <th>Услуга</th>
+                        <th>Кабинет</th>
                         <th>Описание</th>
-                        <th>Производитель</th>
-                        <th>Поставщик</th>
+                        <th>Врач</th>
                         <th>Цена</th>
-                        <th>Ед. изм.</th>
-                        <th>Количество</th>
-                        <th>Скидка</th>
                         {% if user.is_authenticated and user.is_superuser %}
                         <th>Действия</th>
                         {% endif %}
@@ -100,12 +86,12 @@
                             {% endif %}
                         </td>
                         <td>{{ product.name }}</td>
-                        <td>{{ product.category.name }}</td>
+                        <td>{{ product.cabinet.name }}</td>
                         <td>
                             <small>{{ product.description|truncatechars:50 }}</small>
                         </td>
-                        <td>{{ product.manufacturer.name }}</td>
-                        <td>{{ product.supplier.name }}</td>
+                        <td>{{ product.doctor.name }}</td>
+                        
                         <td>
                             {% if product.discount > 0 %}
                             <span class="original-price">{{ product.price }} ₽</span><br>
@@ -114,7 +100,7 @@
                             {{ product.price }} ₽
                             {% endif %}
                         </td>
-                        <td>{{ product.unit.name }}</td>
+                        
                         <td>{{ product.quantity }}</td>
                         <td>{{ product.discount }}%</td>
                         {% if user.is_authenticated and user.is_superuser %}

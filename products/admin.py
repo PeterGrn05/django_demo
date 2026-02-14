@@ -1,16 +1,16 @@
 from django.contrib import admin
-from products.models import Category, Product, Manufacturer, Supplier, Unit
+from products.models import Cabinet, Service, Doctor
 
 
 # Register your models here.
-@admin.register(Product)
+@admin.register(Service)
 class ProductAdmin(admin.ModelAdmin):
     ...
 
-@admin.register(Category)
+@admin.register(Cabinet)
 class CategoryAdmin(admin.ModelAdmin):
     ...
 
-@admin.register(Manufacturer)
-class ManufacturerAdmin(admin.ModelAdmin):
+@admin.register(Doctor)
+class DoctorAdmin(admin.ModelAdmin):
     ...
